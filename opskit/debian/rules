@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+# Build the opskit .deb. The five tools live in sibling folders of the source
+# tree ($(CURDIR)/..); we stage them into /usr/lib/opskit at install time so the
+# repo keeps a single canonical copy of each script.
+
+export DH_VERBOSE = 1
+
+TOOLDIR := $(CURDIR)/..
+PKGDIR  := debian/opskit
+LIBDIR  := $(PKGDIR)/usr/lib/opskit
+BINDIR  := $(PKGDIR)/usr/bin
+
+%:
+	dh $@
+
+# Nothing to compile.
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -d $(LIBDIR)
+	install -m 0755 $(TOOLDIR)/cpwd/cpwd.py                            $(LIBDIR)/cpwd.py
+	install -m 0755 $(TOOLDIR)/rcmd/rcmd.sh                            $(LIBDIR)/rcmd.sh
+	install -m 0755 $(TOOLDIR)/mlpm/upgrader.py                       $(LIBDIR)/upgrader.py
+	install -m 0755 $(TOOLDIR)/cvescan/cvescan.py                      $(LIBDIR)/cvescan.py
+	install -m 0755 $(TOOLDIR)/hardaudit/hardaudit.py                  $(LIBDIR)/hardaudit.py
+	install -m 0755 $(TOOLDIR)/sshk/sshk.py                            $(LIBDIR)/sshk.py
+	install -d $(BINDIR)
+	install -m 0755 bin/opskit $(BINDIR)/opskit

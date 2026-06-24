@@ -1,0 +1,41 @@
+# Project guidance — kept local, not published
+CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tool report outputs (generated at runtime)
+output_passwords.txt
+output_passwords.json
+cve_report.txt
+cve_report.json
+hardening_report.txt
+hardening_report.json
+upgrade_report.txt
+upgrade_report.json
+sshk_report.txt
+sshk_report.json
+*_output.csv
+*.bak_*
+
+# Local host inventory (mlpm/sshk Server Manager)
+servers.json
+
+# Debian / opskit build artifacts
+opskit/debian/opskit/
+opskit/debian/.debhelper/
+opskit/debian/files
+opskit/debian/debhelper-build-stamp
+opskit/debian/*.substvars
+opskit/debian/*.log
+*.deb
+*.buildinfo
+*.changes
+
+# OS / editor cruft
+.DS_Store
+*.swp

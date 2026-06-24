@@ -1,0 +1,7 @@
+opskit (1.0.0) unstable; urgency=medium
+
+  * Initial release: unified launcher bundling five tools behind one command
+    - rotate-pw (cpwd), run (rcmd), upgrade (mlpm),
+      cve (cvescan), harden (hardaudit).
+
+ -- Francesco Di Rienzo <francesco.di.rienzo.00@gmail.com>  Wed, 24 Jun 2026 00:00:00 +0000

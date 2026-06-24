@@ -1,0 +1,118 @@
+#!/bin/sh
+# opskit — unified launcher for the Linux sysadmin / network fleet toolkit.
+#
+# Dispatches each subcommand to one of the five standalone tools. Works both when
+# installed from the .deb (tools under /usr/lib/opskit) and when run straight from
+# the source repo (tools in sibling folders).
+#
+# Override the library location with OPSKIT_LIBDIR=/path if needed.
+
+set -eu
+
+VERSION="1.0.0"
+
+# Resolve the directory this script lives in (follow a single symlink level).
+self="$0"
+if [ -L "$self" ]; then
+    self="$(readlink "$self")"
+fi
+case "$self" in
+    /*) script_dir="$(cd "$(dirname "$self")" && pwd)" ;;
+    *)  script_dir="$(cd "$(dirname "$(command -v "$0" || echo "$0")")" && pwd)" ;;
+esac
+
+# In repo mode this script is at  <repo>/opskit/bin/opskit  → repo root is two up.
+repo_root="$(cd "$script_dir/../.." 2>/dev/null && pwd || echo "")"
+
+prog="opskit"
+
+# subcommand -> "interpreter installed_name repo_relative_path  one-line description"
+tool_for() {
+    case "$1" in
+        rotate-pw) echo "python3 cpwd.py      cpwd/cpwd.py" ;;
+        run)       echo "bash    rcmd.sh      rcmd/rcmd.sh" ;;
+        upgrade)   echo "python3 upgrader.py  mlpm/upgrader.py" ;;
+        cve)       echo "python3 cvescan.py   cvescan/cvescan.py" ;;
+        harden)    echo "python3 hardaudit.py hardaudit/hardaudit.py" ;;
+        sshk)      echo "python3 sshk.py      sshk/sshk.py" ;;
+        *)         return 1 ;;
+    esac
+}
+
+find_tool() {
+    # $1 installed filename, $2 repo-relative path → prints absolute path or returns 1
+    inst="$1"; rel="$2"
+    for d in ${OPSKIT_LIBDIR:+"$OPSKIT_LIBDIR"} /usr/lib/opskit /usr/local/lib/opskit; do
+        if [ -f "$d/$inst" ]; then printf '%s\n' "$d/$inst"; return 0; fi
+    done
+    if [ -n "$repo_root" ] && [ -f "$repo_root/$rel" ]; then
+        printf '%s\n' "$repo_root/$rel"; return 0
+    fi
+    return 1
+}
+
+usage() {
+    cat <<EOF
+$prog $VERSION — unified launcher for the Linux fleet toolkit
+
+USAGE:
+    $prog <command> [args...]
+    $prog <command> --help        Show that tool's own options
+    $prog help | --help | -h
+    $prog version | --version | -v
+
+COMMANDS:
+    rotate-pw   Rotate passwords across network devices (Cisco, Forti, PA, …)
+                Safe by default (dry-run; pass --wet-run to apply).
+    run         Run a command over an SSH host fleet, results to CSV.
+    upgrade     Cross-distro package upgrade helper.
+    cve         Agentless CVE / security-update scanner (read-only).
+    harden      Agentless CIS-style hardening / compliance scanner (read-only).
+    sshk        Bootstrap your SSH public key onto a host fleet.
+
+EXAMPLES:
+    $prog cve hosts.txt --min-severity important
+    $prog harden hosts.txt --fail-under 80
+    $prog run -f hosts.txt -u admin -c uptime
+    $prog rotate-pw ips.txt --device-type cisco --wet-run
+    $prog upgrade hosts.txt --wet-run
+    $prog sshk hosts.txt --ask-pass --gen
+
+Each command forwards all following arguments to the underlying tool unchanged.
+EOF
+}
+
+[ $# -eq 0 ] && { usage; exit 0; }
+
+cmd="$1"; shift || true
+
+case "$cmd" in
+    help|-h|--help)      usage; exit 0 ;;
+    version|-v|--version) echo "$prog $VERSION"; exit 0 ;;
+    list)
+        for c in rotate-pw run upgrade cve harden sshk; do echo "$c"; done
+        exit 0 ;;
+esac
+
+spec="$(tool_for "$cmd" || true)"
+if [ -z "$spec" ]; then
+    echo "$prog: unknown command '$cmd'" >&2
+    echo "Run '$prog help' for the list of commands." >&2
+    exit 3
+fi
+
+# Parse the spec into fields WITHOUT touching "$@" (the args to forward).
+# read collapses the aligned multi-space padding for us.
+interp=""; inst=""; rel=""
+read -r interp inst rel <<EOF
+$spec
+EOF
+
+target="$(find_tool "$inst" "$rel" || true)"
+if [ -z "$target" ]; then
+    echo "$prog: cannot locate tool '$inst' for command '$cmd'." >&2
+    echo "       Looked in: \${OPSKIT_LIBDIR}, /usr/lib/opskit, /usr/local/lib/opskit, repo." >&2
+    exit 3
+fi
+
+exec "$interp" "$target" "$@"

@@ -1,0 +1,16 @@
+# This repo targets Linux: keep LF line endings on checkout everywhere,
+# regardless of the OS the commit is made from (Windows would otherwise
+# rewrite shell scripts / debian control files to CRLF and break them).
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.sh   text eol=lf
+Makefile text eol=lf
+
+# Debian packaging is strict about LF.
+opskit/bin/opskit  text eol=lf
+opskit/debian/**   text eol=lf
+
+# Binaries (none yet, but be explicit if added later).
+*.png binary
+*.deb binary

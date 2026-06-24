@@ -1,0 +1,46 @@
+.TH OPSKIT 1 "2026-06-24" "opskit 1.0.0" "System Administration"
+.SH NAME
+opskit \- unified launcher for the Linux sysadmin / network fleet toolkit
+.SH SYNOPSIS
+.B opskit
+.I command
+.RI [ args... ]
+.SH DESCRIPTION
+.B opskit
+dispatches to one of five standalone tools. All following arguments are
+forwarded to the underlying tool unchanged.
+.SH COMMANDS
+.TP
+.B rotate-pw
+Rotate passwords across network devices (Cisco, Fortinet, Palo Alto, ...).
+Safe by default (dry-run); pass \fB--wet-run\fR to apply.
+.TP
+.B run
+Run a command over an SSH host fleet, writing one CSV row per host.
+.TP
+.B upgrade
+Cross-distro package upgrade helper.
+.TP
+.B cve
+Agentless CVE / security-update scanner (read-only).
+.TP
+.B harden
+Agentless CIS-style hardening / compliance scanner (read-only).
+.TP
+.B sshk
+Bootstrap your SSH public key onto a host fleet.
+.SH ENVIRONMENT
+.TP
+.B OPSKIT_LIBDIR
+Override the directory holding the tool scripts (default: /usr/lib/opskit).
+.SH EXAMPLES
+.nf
+opskit cve hosts.txt --min-severity important
+opskit harden hosts.txt --fail-under 80
+opskit run -f hosts.txt -u admin -c uptime
+opskit rotate-pw ips.txt --device-type cisco --wet-run
+.fi
+.SH EXIT STATUS
+The scanners use Nagios-compatible codes: 0 OK, 1 WARNING, 2 ERROR, 3 UNKNOWN.
+.SH AUTHOR
+Francesco Di Rienzo <francesco.di.rienzo.00@gmail.com>

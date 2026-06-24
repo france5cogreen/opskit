@@ -1,0 +1,31 @@
+Source: opskit
+Section: admin
+Priority: optional
+Maintainer: Francesco Di Rienzo <francesco.di.rienzo.00@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: opskit
+Architecture: all
+Depends: ${misc:Depends},
+         python3,
+         python3-paramiko,
+         sshpass,
+         openssh-client
+Recommends: debsecan
+Description: unified CLI for agentless Unix/network fleet operations
+ opskit bundles five standalone sysadmin tools behind a single command:
+ .
+  * rotate-pw  multi-threaded password rotation across network devices
+               (Cisco, Fortinet, Palo Alto, …); dry-run by default
+  * run        parallel SSH command runner producing one CSV row per host
+  * upgrade    cross-distro package upgrade helper
+  * cve        agentless CVE / security-update scanner (read-only)
+  * harden     agentless CIS-style hardening / compliance scanner (read-only)
+  * sshk       bootstrap your SSH public key onto a host fleet
+ .
+ The scanners are strictly read-only and rotate-pw / upgrade stay in dry-run
+ unless --wet-run is given. All tools accept either password (prompt) or SSH-key
+ authentication, emit structured TXT/JSON/CSV reports, and use Nagios-compatible
+ exit codes for monitoring integration.
