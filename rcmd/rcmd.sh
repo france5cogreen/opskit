@@ -49,9 +49,9 @@ if command -v echo >/dev/null 2>&1; then ECHO="echo"; else ECHO="printf"; fi
 the_end() {
   if [[ -z "$MESSAGE" ]]; then
     case "$STATUS" in
-      $OK)      MESSAGE="${GREEN}OK${RESET}" ;;
-      $WARNING) MESSAGE="${YELLOW}WARNING${RESET}" ;;
-      $ERROR)   MESSAGE="${RED}ERROR${RESET}" ;;
+      "$OK")      MESSAGE="${GREEN}OK${RESET}" ;;
+      "$WARNING") MESSAGE="${YELLOW}WARNING${RESET}" ;;
+      "$ERROR")   MESSAGE="${RED}ERROR${RESET}" ;;
       *)        MESSAGE="${CYAN}UNKNOWN${RESET}" ;;
     esac
   fi
