@@ -43,7 +43,10 @@ python cvescan.py host_list.txt --ask-pass --workers 16 --min-severity important
 | `--workers N` | `8` | Parallel SSH connections |
 | `--min-severity LEVEL` | `low` | Report findings `>=` `low\|moderate\|important\|critical` |
 | `--log-file FILE` | — | Tee logs to a file |
+| `--accept-new-hostkeys` | off | Trust host keys not yet in `~/.ssh/known_hosts` (changed keys are still refused) |
 | `--output FILE` | `cve_report.txt` | TXT report path (JSON written alongside) |
+
+> **Host keys.** Servers must already be in `~/.ssh/known_hosts` (e.g. `ssh-keyscan host >> ~/.ssh/known_hosts`, after checking the fingerprint). For a first run against new hosts pass `--accept-new-hostkeys`: unknown keys are trusted, but a key that **changed** is always refused — that is what stops a man-in-the-middle.
 
 ## Supported platforms
 

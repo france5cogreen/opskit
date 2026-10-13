@@ -145,8 +145,8 @@ def _commands(device_type, username, old_pwd, new_pwd):
     elif device_type == "paloalto":
         # PAN-OS: set admin password via CLI (> set password works in operational mode)
         return [
-            f"set cli pager off",
-            f"set password",          # triggers interactive prompt on real devices;
+            "set cli pager off",
+            "set password",          # triggers interactive prompt on real devices;
             new_pwd,                  # new password
             new_pwd,                  # confirm
         ]
@@ -194,6 +194,13 @@ def _commands(device_type, username, old_pwd, new_pwd):
 # ---------------------------------------------------------------------------
 
 _SSH_TIMEOUT = 10
+
+# Host-key policy. By default the server key must already be in
+# ~/.ssh/known_hosts (like ssh StrictHostKeyChecking=yes). --accept-new-hostkeys
+# trusts keys seen for the first time (OpenSSH "accept-new"); a key that
+# CHANGED is refused either way. AutoAddPolicy without known_hosts used to
+# accept any key, i.e. any man-in-the-middle.
+ACCEPT_NEW_HOSTKEYS = False
 _TCP_TIMEOUT = 5
 
 # Known interactive prompts that require a reply before continuing
@@ -215,7 +222,9 @@ def host_reachable(ip, port=22):
 
 def ssh_connect(ip, username, password):
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.load_system_host_keys()
+    client.set_missing_host_key_policy(
+        paramiko.AutoAddPolicy() if ACCEPT_NEW_HOSTKEYS else paramiko.RejectPolicy())
     client.connect(
         hostname=ip, username=username, password=password or None,
         key_filename=KEY_FILENAME,
@@ -520,11 +529,15 @@ def main():
                         help="Output report file (default: output_passwords.txt)")
     parser.add_argument("--shared-password", action="store_true", default=False,
                         help="Use one shared password for all IPs (default: one per IP)")
+    parser.add_argument("--accept-new-hostkeys", action="store_true", default=False,
+                        help="Trust SSH host keys not yet in ~/.ssh/known_hosts (first contact "
+                             "only; a changed key is still refused)")
     args = parser.parse_args()
 
     dry_run = not args.wet_run
 
-    global log, KEY_FILENAME
+    global log, KEY_FILENAME, ACCEPT_NEW_HOSTKEYS
+    ACCEPT_NEW_HOSTKEYS = args.accept_new_hostkeys
     log = setup_logging(args.log_file)
     KEY_FILENAME = args.key
 

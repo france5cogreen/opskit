@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  python:
+    name: Python tools — compile + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install paramiko pytest
+      - run: python -m py_compile cpwd/cpwd.py cvescan/cvescan.py hardaudit/hardaudit.py mlpm/upgrader.py sshk/sshk.py
+      - run: python -m pytest -q tests
+
+  shell:
+    name: Shell scripts — shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck --severity=warning rcmd/rcmd.sh opskit/bin/opskit

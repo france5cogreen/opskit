@@ -45,7 +45,10 @@ python hardaudit.py host_list.txt --ask-pass --fail-under 80 --min-severity impo
 | `--min-severity LEVEL` | `low` | Only report failed checks `>=` `low\|moderate\|important\|critical` |
 | `--fail-under SCORE` | off | Flag hosts scoring below `SCORE` (raises WARNING) |
 | `--log-file FILE` | — | Tee logs to a file |
+| `--accept-new-hostkeys` | off | Trust host keys not yet in `~/.ssh/known_hosts` (changed keys are still refused) |
 | `--output FILE` | `hardening_report.txt` | TXT report path (JSON written alongside) |
+
+> **Host keys.** Servers must already be in `~/.ssh/known_hosts` (e.g. `ssh-keyscan host >> ~/.ssh/known_hosts`, after checking the fingerprint). For a first run against new hosts pass `--accept-new-hostkeys`: unknown keys are trusted, but a key that **changed** is always refused — that is what stops a man-in-the-middle.
 
 ## Checks
 

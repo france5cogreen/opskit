@@ -42,7 +42,10 @@ python3 sshk.py hosts.txt --pubkey ~/.ssh/work.pub --ask-pass
 | `--port PORT` | `22` | SSH port |
 | `--workers N` | `8` | Parallel SSH connections |
 | `--log-file FILE` | — | Tee logs to a file |
+| `--accept-new-hostkeys` | off | Trust host keys not yet in `~/.ssh/known_hosts` (changed keys are still refused) |
 | `--output FILE` | `sshk_report.txt` | TXT report path (JSON written alongside) |
+
+> **Host keys.** Servers must already be in `~/.ssh/known_hosts` (e.g. `ssh-keyscan host >> ~/.ssh/known_hosts`, after checking the fingerprint). For a first run against new hosts pass `--accept-new-hostkeys`: unknown keys are trusted, but a key that **changed** is always refused — that is what stops a man-in-the-middle.
 
 ## Exit codes (Nagios-compatible)
 

@@ -66,8 +66,11 @@ python change\_pwd.py ip\_list.txt \--wet-run \--shared-password
 * \--workers N : Number of parallel threads to use (Default: 4\)  
 * \--device-type : Specify the device type (cisco, fortios, paloalto, sonicwall, alcatel, tiesse). Prompted interactively if omitted.  
 * \--log-file FILE : Save console execution logs to a specific file (Default: None)  
+* \--accept-new-hostkeys : Trust SSH host keys not yet in ~/.ssh/known_hosts (first contact only; a changed key is still refused). Default: off — hosts must be in known_hosts.
 * \--output FILE : Specify the name for the output report files (.txt and .json). (Default: output\_passwords.txt)  
 * \--shared-password : Generate only one password and apply it to all devices. (Default: False)
+
+> **Host keys.** Servers must already be in `~/.ssh/known_hosts` (e.g. `ssh-keyscan host >> ~/.ssh/known_hosts`, after checking the fingerprint). For a first run against new hosts pass `--accept-new-hostkeys`: unknown keys are trusted, but a key that **changed** is always refused — that is what stops a man-in-the-middle.
 
 ## **⚠️ Security Disclaimer**
 

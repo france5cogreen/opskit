@@ -54,6 +54,13 @@ EXIT_OK, EXIT_WARNING, EXIT_ERROR, EXIT_UNKNOWN = 0, 1, 2, 3
 
 _TCP_TIMEOUT = 5
 _SSH_TIMEOUT = 12
+
+# Host-key policy. By default the server key must already be in
+# ~/.ssh/known_hosts (like ssh StrictHostKeyChecking=yes). --accept-new-hostkeys
+# trusts keys seen for the first time (OpenSSH "accept-new"); a key that
+# CHANGED is refused either way. AutoAddPolicy without known_hosts used to
+# accept any key, i.e. any man-in-the-middle.
+ACCEPT_NEW_HOSTKEYS = False
 _CMD_TIMEOUT = 20
 
 
@@ -122,7 +129,9 @@ def host_reachable(host, port):
 
 def ssh_connect(host, port, username, password, key_filename):
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.load_system_host_keys()
+    client.set_missing_host_key_policy(
+        paramiko.AutoAddPolicy() if ACCEPT_NEW_HOSTKEYS else paramiko.RejectPolicy())
     client.connect(
         hostname=host, port=port, username=username,
         password=password, key_filename=key_filename,
@@ -303,9 +312,13 @@ def main():
     parser.add_argument("--workers", type=int, default=8, help="Parallel connections (default: 8)")
     parser.add_argument("--log-file", default=None, help="Save log to file")
     parser.add_argument("--output", default="sshk_report.txt", help="Report file")
+    parser.add_argument("--accept-new-hostkeys", action="store_true", default=False,
+                        help="Trust SSH host keys not yet in ~/.ssh/known_hosts (first contact "
+                             "only; a changed key is still refused)")
     args = parser.parse_args()
 
-    global log
+    global log, ACCEPT_NEW_HOSTKEYS
+    ACCEPT_NEW_HOSTKEYS = args.accept_new_hostkeys
     log = setup_logging(args.log_file)
 
     try:
